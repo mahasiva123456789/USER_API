@@ -1,12 +1,13 @@
-# Render Blueprint — creates the database AND the web service, and wires
-# all connection env vars automatically. In the Render dashboard choose
-# "New +" -> "Blueprint" and point it at this repo.
+# Render Blueprint — deploys the web service and connects to an EXTERNAL
+# PostgreSQL database (e.g. a free Neon / Supabase database) that you
+# provide. No Render-managed database is created (so it doesn't use up
+# Render's one free database).
+#
+# The DATABASE_URL / DB_USERNAME / DB_PASSWORD values are marked
+# "sync: false", which means Render asks you to enter them in the
+# dashboard when you deploy — exactly like pasting a MongoDB Atlas URI.
+#
 # Docs: https://render.com/docs/blueprint-spec
-
-databases:
-  - name: user-auth-db-v2
-    databaseName: userdb
-    plan: free
 
 services:
   - type: web
@@ -21,24 +22,11 @@ services:
       # Render generates a secure random JWT secret once and reuses it.
       - key: JWT_SECRET
         generateValue: true
-      # Render injects PORT automatically; the app already reads it.
-      - key: DB_HOST
-        fromDatabase:
-          name: user-auth-db-v2
-          property: host
-      - key: DB_PORT
-        fromDatabase:
-          name: user-auth-db-v2
-          property: port
-      - key: DB_NAME
-        fromDatabase:
-          name: user-auth-db-v2
-          property: database
+      # You enter these in the Render dashboard at deploy time:
+      - key: DATABASE_URL      # e.g. jdbc:postgresql://<host>/<db>?sslmode=require
+        sync: false
       - key: DB_USERNAME
-        fromDatabase:
-          name: user-auth-db-v2
-          property: user
+        sync: false
       - key: DB_PASSWORD
-        fromDatabase:
-          name: user-auth-db-v2
-          property: password
+        sync: false
+      # Render injects PORT automatically; the app already reads it.
