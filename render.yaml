@@ -4,13 +4,13 @@
 # Docs: https://render.com/docs/blueprint-spec
 
 databases:
-  - name: user-auth-db
+  - name: user-auth-db-v2
     databaseName: userdb
     plan: free
 
 services:
   - type: web
-    name: user-auth
+    name: user-auth-v2
     runtime: docker
     plan: free
     dockerfilePath: ./Dockerfile
@@ -18,24 +18,27 @@ services:
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: prod
+      # Render generates a secure random JWT secret once and reuses it.
+      - key: JWT_SECRET
+        generateValue: true
       # Render injects PORT automatically; the app already reads it.
       - key: DB_HOST
         fromDatabase:
-          name: user-auth-db
+          name: user-auth-db-v2
           property: host
       - key: DB_PORT
         fromDatabase:
-          name: user-auth-db
+          name: user-auth-db-v2
           property: port
       - key: DB_NAME
         fromDatabase:
-          name: user-auth-db
+          name: user-auth-db-v2
           property: database
       - key: DB_USERNAME
         fromDatabase:
-          name: user-auth-db
+          name: user-auth-db-v2
           property: user
       - key: DB_PASSWORD
         fromDatabase:
-          name: user-auth-db
+          name: user-auth-db-v2
           property: password

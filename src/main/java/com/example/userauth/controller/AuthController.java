@@ -1,9 +1,11 @@
 package com.example.userauth.controller;
 
+import com.example.userauth.dto.AuthResponse;
 import com.example.userauth.dto.LoginRequest;
 import com.example.userauth.dto.RegisterRequest;
 import com.example.userauth.dto.UserResponse;
 import com.example.userauth.model.User;
+import com.example.userauth.security.JwtService;
 import com.example.userauth.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -18,22 +20,27 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final UserService userService;
+    private final JwtService jwtService;
 
-    public AuthController(UserService userService) {
+    public AuthController(UserService userService, JwtService jwtService) {
         this.userService = userService;
+        this.jwtService = jwtService;
     }
 
-    // 1. Register
+    // 1. Register -> returns a JWT token + the created user
     @PostMapping("/register")
-    public ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterRequest request) {
+    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
         User user = userService.register(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(UserResponse.from(user));
+        String token = jwtService.generateToken(user.getUsername(), user.getRole().name());
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new AuthResponse(token, UserResponse.from(user)));
     }
 
-    // 2. Login (no JWT — validates credentials and returns the user)
+    // 2. Login -> validates credentials, returns a JWT token + the user
     @PostMapping("/login")
-    public ResponseEntity<UserResponse> login(@Valid @RequestBody LoginRequest request) {
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         User user = userService.login(request);
-        return ResponseEntity.ok(UserResponse.from(user));
+        String token = jwtService.generateToken(user.getUsername(), user.getRole().name());
+        return ResponseEntity.ok(new AuthResponse(token, UserResponse.from(user)));
     }
 }
