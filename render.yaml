@@ -1,0 +1,41 @@
+# Render Blueprint — creates the database AND the web service, and wires
+# all connection env vars automatically. In the Render dashboard choose
+# "New +" -> "Blueprint" and point it at this repo.
+# Docs: https://render.com/docs/blueprint-spec
+
+databases:
+  - name: user-auth-db
+    databaseName: userdb
+    plan: free
+
+services:
+  - type: web
+    name: user-auth
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      # Render injects PORT automatically; the app already reads it.
+      - key: DB_HOST
+        fromDatabase:
+          name: user-auth-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: user-auth-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: user-auth-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: user-auth-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: user-auth-db
+          property: password
